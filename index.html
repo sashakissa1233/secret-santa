@@ -9,442 +9,181 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Secret Santa" />
   <title>Secret Santa Party</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
       color: #f8fafc;
       min-height: 100vh;
-      overflow-x: hidden;
+      padding: 20px 16px 60px;
     }
-    .serif { font-family: 'Playfair Display', serif; }
-    .perspective { perspective: 1000px; }
-    .preserve-3d { transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1); }
-    .flipped { transform: rotateY(180deg); }
-    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-    .rotate-y-180 { transform: rotateY(180deg); }
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    .container { max-width: 440px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(135deg, #f43f5e, #b91c1c);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
     }
-    .float-anim { animation: floatSlow 3.5s ease-in-out infinite; }
+    .title { font-size: 20px; font-weight: 800; }
+    .subtitle { font-size: 12px; color: #fbbf24; margin-top: 2px; }
+    .btn-install {
+      padding: 8px 12px; border-radius: 12px; background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.4); color: #fcd34d; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.92); border: 1px solid #1e293b;
+      border-radius: 22px; padding: 20px; margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+    .card h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .card p.desc { font-size: 13px; color: #94a3b8; line-height: 1.45; margin-bottom: 16px; }
+    label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin-bottom: 6px; }
+    input, textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      background: #020617; border: 1px solid #334155; color: #fff;
+      font-size: 14px; margin-bottom: 14px; outline: none;
+    }
+    input:focus, textarea:focus { border-color: #f59e0b; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .player-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .player-row input { margin-bottom: 0; }
+    .btn-remove {
+      padding: 0 14px; border-radius: 12px; background: #1e293b; border: 1px solid #334155;
+      color: #f87171; font-weight: 700; cursor: pointer;
+    }
+    .btn-add {
+      width: 100%; padding: 10px; border-radius: 12px; background: #1e293b;
+      border: 1px dashed #475569; color: #e2e8f0; font-size: 13px; font-weight: 700;
+      cursor: pointer; margin-bottom: 16px;
+    }
+    .btn-primary {
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      background: linear-gradient(90deg, #f59e0b, #f97316); color: #020617;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .btn-green {
+      width: 100%; padding: 13px; border-radius: 14px; border: none;
+      background: linear-gradient(90deg, #10b981, #14b8a6); color: #020617;
+      font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 8px;
+    }
+    .code-box {
+      background: #020617; border: 1px solid #334155; border-radius: 14px;
+      padding: 14px; display: flex; justify-content: space-between; align-items: center; margin: 12px 0;
+    }
+    .code-val { font-family: monospace; font-size: 24px; font-weight: 900; letter-spacing: 0.2em; color: #fbbf24; }
+    .name-btn {
+      width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px;
+      background: #020617; border: 1px solid #334155; color: #fff;
+      font-size: 15px; font-weight: 700; margin-bottom: 10px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .name-btn:hover { border-color: #f59e0b; }
+    .reveal-box {
+      text-align: center; padding: 24px 16px; border-radius: 18px;
+      background: linear-gradient(135deg, #be123c, #1e293b); border: 2px solid #fbbf24;
+    }
+    .target-name { font-size: 30px; font-weight: 900; color: #fff; margin: 10px 0; }
+    .wish-note {
+      background: rgba(2, 6, 23, 0.75); padding: 12px; border-radius: 12px;
+      font-size: 13px; color: #e2e8f0; margin-top: 12px;
+    }
+    .toast {
+      padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      margin-bottom: 14px; background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; display: none;
+    }
+    .hidden { display: none !important; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-inner { background: #0f172a; border: 1px solid #334155; border-radius: 20px; padding: 20px; max-width: 360px; width: 100%; }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-500 selection:text-slate-950">
-
-  <div class="max-w-md mx-auto px-4 py-6 pb-20">
-    <!-- Top Header -->
-    <div class="flex items-center justify-between mb-6">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 flex items-center justify-center text-2xl shadow-lg shadow-rose-900/40">
-          🎅
-        </div>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">🎅</div>
         <div>
-          <h1 class="serif text-xl font-bold tracking-tight text-white leading-none">Secret Santa</h1>
-          <p class="text-xs text-amber-400/90 font-medium mt-1">Live Party Gift Exchange</p>
+          <div class="title">Secret Santa</div>
+          <div class="subtitle">Instant Party Exchange</div>
         </div>
       </div>
-      <button id="installBtn" class="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/25 transition flex items-center gap-1.5">
-        <span>📲</span> Install App
-      </button>
+      <button id="installBtn" class="btn-install">📲 Install App</button>
     </div>
 
-    <!-- Install Guide Modal -->
-    <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-sm w-full shadow-2xl">
-        <div class="flex justify-between items-center mb-4">
-          <h3 class="text-lg font-bold text-white">Install Secret Santa App</h3>
-          <button onclick="document.getElementById('installModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+    <div id="toast" class="toast"></div>
+
+    <!-- VIEW 1: SETUP PARTY -->
+    <div id="setupView" class="card">
+      <h2>Create Secret Santa Party</h2>
+      <p class="desc">Add everyone joining the gift exchange, generate your instant Party Code & link, and share it in your group chat.</p>
+
+      <div class="row">
+        <div>
+          <label>Party Name</label>
+          <input id="partyTitle" type="text" placeholder="Family Exchange" />
         </div>
-        <div class="space-y-4 text-sm text-slate-300">
-          <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700/70">
-            <p class="font-semibold text-amber-400 mb-1">🍎 iPhone (Safari)</p>
-            <p>Tap the <strong>Share</strong> icon at the bottom of Safari, scroll down, and tap <strong>"Add to Home Screen"</strong>.</p>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700/70">
-            <p class="font-semibold text-emerald-400 mb-1">🤖 Android (Chrome)</p>
-            <p>Tap the <strong>⋮ menu</strong> in the top right and select <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.</p>
-          </div>
+        <div>
+          <label>Budget Limit</label>
+          <input id="partyBudget" type="text" placeholder="$30 max" />
         </div>
-        <button onclick="document.getElementById('installModal').classList.add('hidden')" class="mt-5 w-full py-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">Got it</button>
       </div>
+
+      <label>Participants (Minimum 3)</label>
+      <div id="playersContainer"></div>
+      <button type="button" class="btn-add" onclick="addPlayerRow()">+ Add Another Person</button>
+
+      <button type="button" class="btn-primary" onclick="createParty()">Generate Party Code & Draw 🎁</button>
     </div>
 
-    <!-- Error / Status Toast -->
-    <div id="toast" class="hidden mb-4 px-4 py-3 rounded-2xl text-sm font-medium border transition-all"></div>
+    <!-- VIEW 2: PARTY LOBBY & PICK YOUR NAME -->
+    <div id="partyView" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 id="viewTitle">Secret Santa Exchange</h2>
+          <a href="?" style="font-size:12px; color:#94a3b8;">New Party</a>
+        </div>
+        <p id="viewBudget" class="desc" style="margin-bottom:8px;"></p>
 
-    <!-- VIEW 1: Landing / Join or Host -->
-    <div id="homeView" class="space-y-5">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 text-center shadow-xl">
-        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-3">
-          ✨ Multiplayer Gift Draw
-        </span>
-        <h2 class="serif text-2xl sm:text-3xl font-bold text-white leading-tight mb-2">
-          Everyone Joins on Their Own Phone
-        </h2>
-        <p class="text-sm text-slate-400 leading-relaxed">
-          Create a party room or enter your group's 6-letter Party Code. Keep the host screen open while everyone joins!
-        </p>
+        <div class="code-box">
+          <div>
+            <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase;">Party Code</div>
+            <div id="viewCode" class="code-val">------</div>
+          </div>
+          <button type="button" class="btn-install" onclick="copyShareLink()">📋 Copy Invite Link</button>
+        </div>
+        <p class="desc" style="margin-bottom:0;">Send the copied link to everyone. When they open it, they tap their own name below to privately reveal who they got.</p>
       </div>
 
-      <!-- Mode Switch Tabs -->
-      <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-900/90 border border-slate-800 rounded-2xl">
-        <button id="tabJoin" onclick="switchMode('join')" class="py-2.5 rounded-xl text-sm font-bold transition text-slate-300 hover:text-white">
-          Join a Party
-        </button>
-        <button id="tabHost" onclick="switchMode('host')" class="py-2.5 rounded-xl text-sm font-bold transition bg-amber-500 text-slate-950 shadow">
-          Host New Party
-        </button>
+      <!-- STEP A: SELECT YOUR NAME -->
+      <div id="selectNameCard" class="card">
+        <h2>Who are you?</h2>
+        <p class="desc">Tap your name to unlock your Secret Santa match (make sure no one is looking at your screen).</p>
+        <div id="nameButtons"></div>
       </div>
 
-      <!-- HOST FORM -->
-      <form id="hostForm" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl">
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Your Name (Host) *</label>
-          <input id="hostName" type="text" required placeholder="e.g. Alex" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Your Gift Wishlist / Preferences (Optional)</label>
-          <textarea id="hostWish" rows="2" placeholder="Ideas for whoever draws your name..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm"></textarea>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Party Name</label>
-            <input id="partyTitle" type="text" placeholder="Family Exchange" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm" />
+      <!-- STEP B: SECRET REVEAL -->
+      <div id="revealCard" class="card hidden">
+        <div class="reveal-box">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:#fde68a;">
+            Hi <span id="giverDisplay"></span>! You are Secret Santa for:
           </div>
-          <div>
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Budget Limit</label>
-            <input id="partyBudget" type="text" placeholder="$30 max" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm" />
-          </div>
+          <div id="receiverDisplay" class="target-name">---</div>
+          <div id="wishDisplay" class="wish-note"></div>
         </div>
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Exchange Date (Optional)</label>
-          <input id="partyDate" type="date" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-white focus:outline-none focus:border-amber-400 text-sm" />
-        </div>
-        <button id="createBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
-          <span>Create Party & Get Code</span> <span>🎁</span>
-        </button>
-      </form>
-
-      <!-- JOIN FORM -->
-      <form id="joinForm" class="hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-xl">
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">6-Letter Party Code *</label>
-          <input id="joinCode" type="text" maxlength="6" required placeholder="e.g. XMAS26" class="w-full px-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700/80 text-amber-300 font-mono font-extrabold text-xl tracking-[0.25em] uppercase text-center placeholder-slate-600 focus:outline-none focus:border-amber-400" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Your Name *</label>
-          <input id="guestName" type="text" required placeholder="Enter your name" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Your Gift Wishlist / Preferences (Optional)</label>
-          <textarea id="guestWish" rows="2" placeholder="Sizes, favorite snacks, gift ideas..." class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm"></textarea>
-        </div>
-        <button id="joinBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
-          <span>Join Party Room</span> <span>🎄</span>
-        </button>
-      </form>
-    </div>
-
-    <!-- VIEW 2: Live Party Lobby & Reveal -->
-    <div id="lobbyView" class="hidden space-y-5">
-      <!-- Party Code Banner -->
-      <div class="bg-slate-900/95 border border-amber-500/30 rounded-3xl p-5 shadow-xl relative overflow-hidden">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span id="roleBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 mb-1.5">HOST</span>
-            <h2 id="displayPartyTitle" class="serif text-xl font-bold text-white">Secret Santa Exchange</h2>
-            <p id="displayMeta" class="text-xs text-slate-400 mt-0.5"></p>
-          </div>
-          <button onclick="leaveParty()" class="text-xs text-slate-400 hover:text-rose-400 underline">Leave</button>
-        </div>
-
-        <div class="mt-4 p-3.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
-          <div>
-            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Share Party Code</p>
-            <p id="displayRoomCode" class="font-mono text-2xl font-extrabold tracking-[0.2em] text-amber-400 mt-0.5">------</p>
-          </div>
-          <button onclick="copyInvite()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition">
-            📋 Copy Invite
-          </button>
-        </div>
-        <p id="connectionStatus" class="text-[11px] text-emerald-400 mt-2.5 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live room active
-        </p>
-      </div>
-
-      <!-- SECRET MATCH CARD (Shown once drawn) -->
-      <div id="matchSection" class="hidden space-y-3">
-        <div class="text-center">
-          <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-            🎉 Names Drawn! Tap Card to Reveal
-          </span>
-        </div>
-
-        <div class="perspective w-full h-64 cursor-pointer" onclick="toggleCardFlip()">
-          <div id="secretCardInner" class="preserve-3d relative w-full h-full">
-            <!-- Front -->
-            <div class="backface-hidden absolute inset-0 rounded-3xl bg-gradient-to-br from-rose-600 via-red-700 to-slate-900 border-2 border-amber-400/50 p-6 flex flex-col items-center justify-center text-center shadow-2xl">
-              <div class="text-5xl mb-3 float-anim">🎁</div>
-              <h3 class="serif text-2xl font-bold text-white">Your Secret Match</h3>
-              <p class="text-xs text-amber-200/90 mt-1.5">Make sure nobody is peeking at your screen!</p>
-              <span class="mt-4 px-4 py-1.5 rounded-full bg-black/30 text-white text-xs font-semibold border border-white/20">
-                Tap to Flip & Reveal
-              </span>
-            </div>
-
-            <!-- Back -->
-            <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-950 border-2 border-emerald-400/60 p-6 flex flex-col items-center justify-center text-center shadow-2xl">
-              <p class="text-xs uppercase tracking-widest text-emerald-400 font-bold mb-1">You are Secret Santa for</p>
-              <h3 id="targetName" class="serif text-3xl font-extrabold text-white mb-3">---</h3>
-              <div class="w-full p-3 rounded-2xl bg-slate-800/80 border border-slate-700 text-left">
-                <p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold mb-1">Their Wishlist / Notes</p>
-                <p id="targetWish" class="text-xs text-slate-200 leading-relaxed">No specific wishes listed — surprise them!</p>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-3">Tap card again to hide</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Participant List -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-white">Joined Players (<span id="playerCount">0</span>)</h3>
-          <span class="text-[11px] text-slate-400">Min 3 to draw</span>
-        </div>
-        <ul id="playerList" class="space-y-2"></ul>
-
-        <!-- Host Controls -->
-        <div id="hostControls" class="hidden mt-5 pt-4 border-t border-slate-800 space-y-2.5">
-          <button id="drawBtn" onclick="drawNames()" disabled class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-slate-950 font-extrabold text-sm shadow-lg transition">
-            🎲 Draw Names & Start Exchange
-          </button>
-          <p class="text-[11px] text-center text-slate-400">Wait until everyone appears in the list above before drawing.</p>
-        </div>
+        <button type="button" class="btn-green" onclick="hideReveal()">Hide & Go Back</button>
       </div>
     </div>
   </div>
 
-  <script>
-    // PWA Manifest injection
-    const manifest = {
-      name: "Secret Santa Party",
-      short_name: "Secret Santa",
-      start_url: ".",
-      display: "standalone",
-      background_color: "#090d16",
-      theme_color: "#0f172a",
-      icons: [{
-        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>",
-        sizes: "192x192",
-        type: "image/svg+xml"
-      }]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-    const manifestLink = document.createElement('link');
-    manifestLink.rel = 'manifest';
-    manifestLink.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(manifestLink);
-
-    // PWA Install prompt handling
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      deferredPrompt = e;
-    });
-
-    document.getElementById('installBtn').addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-      } else {
-        document.getElementById('installModal').classList.remove('hidden');
-      }
-    });
-
-    // App State
-    const PREFIX = "SSANTA26-";
-    let peer = null;
-    let isHost = false;
-    let myId = null;
-    let roomCode = "";
-    let hostConn = null;
-    let guestConns = {};
-    let roomState = {
-      title: "Secret Santa Exchange",
-      budget: "",
-      date: "",
-      drawn: false,
-      players: [], // { id, name, wish, isHost }
-      assignments: {} // giverId -> receiverId
-    };
-
-    function showToast(msg, type = "error") {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = "mb-4 px-4 py-3 rounded-2xl text-sm font-medium border " + (
-        type === "error"
-          ? "bg-rose-500/15 border-rose-500/40 text-rose-200"
-          : "bg-emerald-500/15 border-emerald-500/40 text-emerald-200"
-      );
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 5000);
-    }
-
-    function switchMode(mode) {
-      const hostForm = document.getElementById('hostForm');
-      const joinForm = document.getElementById('joinForm');
-      const tabHost = document.getElementById('tabHost');
-      const tabJoin = document.getElementById('tabJoin');
-
-      if (mode === 'host') {
-        hostForm.classList.remove('hidden');
-        joinForm.classList.add('hidden');
-        tabHost.className = "py-2.5 rounded-xl text-sm font-bold transition bg-amber-500 text-slate-950 shadow";
-        tabJoin.className = "py-2.5 rounded-xl text-sm font-bold transition text-slate-300 hover:text-white";
-      } else {
-        joinForm.classList.remove('hidden');
-        hostForm.classList.add('hidden');
-        tabJoin.className = "py-2.5 rounded-xl text-sm font-bold transition bg-emerald-500 text-slate-950 shadow";
-        tabHost.className = "py-2.5 rounded-xl text-sm font-bold transition text-slate-300 hover:text-white";
-      }
-    }
-
-    function generateCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      return code;
-    }
-
-    // Check URL param ?code=XXXXXX
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('code')) {
-      switchMode('join');
-      document.getElementById('joinCode').value = urlParams.get('code').toUpperCase();
-    }
-
-    // HOST: Create Party
-    document.getElementById('hostForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('hostName').value.trim();
-      if (!name) return;
-
-      const btn = document.getElementById('createBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<span>Creating Room...</span>';
-
-      isHost = true;
-      roomCode = generateCode();
-      myId = "host-" + Date.now();
-
-      roomState = {
-        title: document.getElementById('partyTitle').value.trim() || "Secret Santa Exchange",
-        budget: document.getElementById('partyBudget').value.trim(),
-        date: document.getElementById('partyDate').value,
-        drawn: false,
-        players: [{
-          id: myId,
-          name,
-          wish: document.getElementById('hostWish').value.trim(),
-          isHost: true
-        }],
-        assignments: {}
-      };
-
-      peer = new Peer(PREFIX + roomCode, { debug: 1 });
-
-      peer.on('open', () => {
-        enterLobby();
-      });
-
-      peer.on('connection', (conn) => {
-        conn.on('data', (data) => {
-          if (data.type === 'JOIN') {
-            if (roomState.drawn) {
-              conn.send({ type: 'ERROR', message: 'This party has already drawn names!' });
-              return;
-            }
-            const existing = roomState.players.find(p => p.id === data.player.id);
-            if (!existing) {
-              roomState.players.push(data.player);
-            }
-            guestConns[data.player.id] = conn;
-            broadcastState();
-            renderLobby();
-          }
-        });
-
-        conn.on('close', () => {
-          // Keep players in list even if phone screen sleeps briefly
-        });
-      });
-
-      peer.on('error', (err) => {
-        btn.disabled = false;
-        btn.innerHTML = '<span>Create Party & Get Code</span> <span>🎁</span>';
-        showToast("Connection error: " + err.type + ". Try clicking Create again.");
-      });
-    });
-
-    // GUEST: Join Party
-    document.getElementById('joinForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const code = document.getElementById('joinCode').value.trim().toUpperCase();
-      const name = document.getElementById('guestName').value.trim();
-      if (code.length < 4 || !name) return;
-
-      const btn = document.getElementById('joinBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<span>Connecting to Party...</span>';
-
-      isHost = false;
-      roomCode = code;
-      myId = "guest-" + Math.random().toString(36).slice(2, 9);
-
-      peer = new Peer({ debug: 1 });
-
-      peer.on('open', () => {
-        hostConn = peer.connect(PREFIX + roomCode, { reliable: true });
-
-        const timeout = setTimeout(() => {
-          if (!hostConn.open) {
-            btn.disabled = false;
-            btn.innerHTML = '<span>Join Party Room</span> <span>🎄</span>';
-            showToast("Could not find party '" + roomCode + "'. Check the code and make sure the host has the app open.");
-          }
-        }, 8000);
-
-        hostConn.on('open', () => {
-          clearTimeout(timeout);
-          hostConn.send({
-            type: 'JOIN',
-            player: {
-              id: myId,
-              name,
-              wish: document.getElementById('guestWish').value.trim(),
-              isHost: false
-            }
-          });
-        });
-
-        hostConn.on('data', (data) => {
-          if (data.type === 'ERROR') {
-            btn.disabled = false;
-            btn.innerHTML = '<span>Join Party Room</span> <span>🎄</span>';
-            showToast(data.message);
-          } else if (data.type === 'STATE') {
-            roomState = data.state;
-            if (document.getElementById('lobbyView').classList.contains('hidden')) {
-              enterLobby();
-            } else {
-              renderLobby();
-            }
-          }
-        });
-
-        hostConn
+  <!-- Install Modal -->
+  <div id="installModal" class="modal hidden">
+    <div class="modal-inner">
+      <h3 style="margin-bottom:12px;">Install Secret Santa App</h3>
+      <p style="font-size:13px; color:#cbd5e1; margin-bottom:10px;"><strong>iPhone (Safari):</strong> Tap the <b>Share</b> button at the bottom, then tap <b>Add to Home Screen</b>.</p>
+      <p style="font-size:13px; color:#cbd5e1; margin-bottom:16px;"><strong>Android (Chrome):</strong> Tap the <b>⋮ menu</b> in the top right, then tap <b>Install app</b> or <b>Add to Home screen</b>.</p>
+      <button type="button" class="btn-primary" onclick="document.getElementById
